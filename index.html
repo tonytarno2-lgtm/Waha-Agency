@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Waha Agency — Manager Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#080b10;--surface:#0e1218;--card:#131821;--card2:#181f2a;
+  --border:#1e2835;--border2:#253040;
+  --accent:#f0c040;--accent2:#e8853a;
+  --blue:#3a9eff;--green:#2ecc71;--red:#e74c3c;--yellow:#f1c40f;
+  --text:#dde3ed;--muted:#5a6880;--muted2:#3a4858;
+  --pending:rgba(241,196,15,0.12);--processing:rgba(58,158,255,0.12);
+  --approved:rgba(46,204,113,0.12);--cancelled:rgba(231,76,60,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4}
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:block}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative}
+.login-deco{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(240,192,64,.08) 0%,transparent 70%);border-radius:50%;pointer-events:none;animation:pulse-deco 4s ease-in-out infinite}
+@keyframes pulse-deco{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.1);opacity:.6}}
+.login-box{background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:40px 36px;width:100%;max-width:420px;animation:fadeUp .5s ease both;box-shadow:0 32px 80px rgba(0,0,0,.5)}
+.brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.logo-diamond{font-size:32px;filter:drop-shadow(0 0 12px rgba(240,192,64,.6));animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.brand-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;color:var(--accent);line-height:1}
+.brand-sub{font-size:10px;letter-spacing:3px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.login-desc{font-size:13px;color:var(--muted);margin-bottom:28px}
+
+/* FORMS */
+.form-field{margin-bottom:16px}
+.form-field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;font-family:'JetBrains Mono',monospace}
+.form-field input,.form-field select,.filter-select{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.form-field input:focus,.form-field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(240,192,64,.1)}
+.form-field select option{background:var(--card)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.error-msg{font-size:13px;color:var(--red);min-height:20px;margin-bottom:8px}
+
+/* BUTTONS */
+.btn-main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:#0a0800;border:none;border-radius:12px;padding:14px 24px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:8px}
+.btn-main:hover{background:#ffd060;transform:translateY(-1px);box-shadow:0 8px 24px rgba(240,192,64,.3)}
+.btn-main.sm{width:auto;padding:10px 20px;font-size:13px;margin-top:0;border-radius:10px}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--text);color:var(--text)}
+.btn-danger{background:var(--red);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:#c0392b}
+.btn-sm{background:var(--card2);border:1px solid var(--border2);color:var(--accent);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-sm:hover{background:rgba(240,192,64,.1)}
+.btn-logout{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;margin-top:12px}
+.btn-logout svg{width:16px;height:16px}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+.btn-copy{background:var(--card2);border:1px solid var(--border2);color:var(--accent);border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;margin-top:8px}
+.btn-copy:hover{background:rgba(240,192,64,.1)}
+.login-register{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.login-register a{color:var(--accent);text-decoration:none;font-weight:600}
+
+/* APP LAYOUT */
+#appScreen{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform .3s}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.sidebar-nav{flex:1;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;text-decoration:none;border:1px solid transparent}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:rgba(240,192,64,.1);color:var(--accent);border-color:rgba(240,192,64,.2)}
+.clock-widget{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:4px}
+.clock-time{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--accent);letter-spacing:2px;line-height:1}
+.clock-date{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:4px}
+.topbar{display:none;position:fixed;top:0;left:0;right:0;height:56px;background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;align-items:center;justify-content:space-between;z-index:40}
+.hamburger{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .2s}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:45}
+.sidebar-overlay.open{display:block}
+
+/* MAIN */
+.main-content{margin-left:230px;flex:1;padding:32px;min-height:100vh}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;color:var(--text);line-height:1}
+.page-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.week-nav{display:flex;align-items:center;gap:8px}
+.btn-week{background:var(--card);border:1px solid var(--border2);color:var(--text);width:32px;height:32px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.btn-week:hover{border-color:var(--accent);color:var(--accent)}
+.week-display{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);white-space:nowrap}
+.btn-week-today{background:var(--card);border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-week-today:hover{background:rgba(240,192,64,.1)}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:32px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;animation:fadeUp .4s ease both;transition:transform .2s,border-color .2s}
+.kpi-card:hover{transform:translateY(-2px)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-diamonds::before{background:var(--blue)}
+.kpi-cup::before{background:var(--accent)}
+.kpi-usdt::before{background:var(--green)}
+.kpi-profit::before{background:var(--accent2)}
+.kpi-diamonds:hover{border-color:rgba(58,158,255,.3)}
+.kpi-cup:hover{border-color:rgba(240,192,64,.3)}
+.kpi-usdt:hover{border-color:rgba(46,204,113,.3)}
+.kpi-profit:hover{border-color:rgba(232,133,58,.3)}
+.kpi-icon{font-size:28px;flex-shrink:0}
+.kpi-data{flex:1}
+.kpi-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;line-height:1;color:var(--text)}
+.kpi-label{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+.kpi-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--border)}
+.kpi-fill{height:100%;width:0%;transition:width 1s ease;border-radius:0 2px 2px 0}
+.kpi-diamonds .kpi-fill{background:var(--blue)}
+.kpi-cup .kpi-fill{background:var(--accent)}
+.kpi-usdt .kpi-fill{background:var(--green)}
+.kpi-profit .kpi-fill{background:var(--accent2)}
+
+/* SECTION HDR */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--muted);font-family:'JetBrains Mono',monospace;padding-bottom:10px;border-bottom:1px solid var(--border)}
+
+/* DASH LIST */
+.dash-client-list{display:flex;flex-direction:column;gap:10px}
+.dash-client-row{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;animation:fadeUp .3s ease both;transition:border-color .2s}
+.dash-client-row:hover{border-color:var(--border2)}
+.dcr-avatar{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0}
+.dcr-name{font-size:14px;font-weight:600;flex:1;min-width:100px}
+.dcr-stats{display:flex;gap:16px;flex-wrap:wrap}
+.dcr-stat{text-align:center}
+.dcr-stat .ds-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.dcr-stat .ds-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+/* CLIENT GRID */
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.client-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;animation:fadeUp .4s ease both;transition:all .2s}
+.client-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.cc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cc-info{display:flex;align-items:center;gap:12px}
+.cc-avatar{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.cc-name{font-size:15px;font-weight:700}
+.cc-meta{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.cc-badge{font-size:10px;padding:4px 10px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-weight:700;border:1px solid}
+.badge-cup{background:rgba(240,192,64,.1);color:var(--accent);border-color:rgba(240,192,64,.3)}
+.badge-usdt{background:rgba(46,204,113,.1);color:var(--green);border-color:rgba(46,204,113,.3)}
+.cc-notes{font-size:12px;color:var(--muted);margin-bottom:14px;font-style:italic}
+.cc-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* CALC BOX */
+.calc-box{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:18px;margin-bottom:16px}
+.calc-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.calc-item{background:var(--card);border-radius:10px;padding:12px}
+.calc-item.span2{grid-column:span 2}
+.ci-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.ci-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700}
+.ci-val.dia{color:var(--blue)}.ci-val.cup{color:var(--accent)}.ci-val.usdt{color:var(--green)}.ci-val.green{color:var(--green)}.ci-val.profit{color:var(--accent2);font-size:20px}
+
+/* WHATSAPP */
+.wapp-box{background:#075e54;border-radius:12px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8;color:#dcf8c6;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+
+/* RETIRO KANBAN */
+.retiro-columns{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+.retiro-col{border-radius:14px;padding:14px;border:1px solid var(--border);min-height:200px}
+.col-pending{background:var(--pending);border-color:rgba(241,196,15,.2)}
+.col-processing{background:var(--processing);border-color:rgba(58,158,255,.2)}
+.col-approved{background:var(--approved);border-color:rgba(46,204,113,.2)}
+.col-cancelled{background:var(--cancelled);border-color:rgba(231,76,60,.2)}
+.retiro-col-hdr{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:12px;font-family:'JetBrains Mono',monospace;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.col-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-yellow{background:var(--yellow);box-shadow:0 0 6px var(--yellow)}
+.dot-blue{background:var(--blue);box-shadow:0 0 6px var(--blue)}
+.dot-green{background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2s infinite}
+.dot-red{background:var(--red);box-shadow:0 0 6px var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.col-count{margin-left:auto;background:var(--card);border-radius:999px;padding:2px 8px;font-size:11px}
+.retiro-list{display:flex;flex-direction:column;gap:8px}
+.retiro-card{background:var(--card);border-radius:10px;padding:12px;border:1px solid var(--border);animation:fadeUp .3s ease both}
+.rc-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.rc-amount{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700}
+.rc-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.rc-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn-status{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--card2);color:var(--muted);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;font-weight:600}
+.btn-status:hover{color:var(--text);border-color:var(--text)}
+.btn-status.approve:hover{border-color:var(--green);color:var(--green)}
+.btn-status.process:hover{border-color:var(--blue);color:var(--blue)}
+.btn-status.cancel:hover{border-color:var(--red);color:var(--red)}
+
+/* HISTORIAL */
+.hist-filters{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.filter-select{width:auto;min-width:160px}
+.hist-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border)}
+.hist-table{width:100%;border-collapse:collapse;font-size:13px}
+.hist-table th{background:var(--surface);padding:12px 16px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
+.hist-table td{padding:12px 16px;border-bottom:1px solid rgba(30,40,53,.6);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.hist-table tr:hover td{background:rgba(255,255,255,.02)}
+.hist-table tr:last-child td{border-bottom:none}
+.td-name{font-family:'DM Sans',sans-serif!important;font-weight:600}
+.td-cup{color:var(--accent)}.td-dia{color:var(--blue)}.td-usdt{color:var(--green)}.td-profit{color:var(--accent2);font-weight:700}
+.tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-weight:700;border:1px solid}
+.tag-cup{background:rgba(240,192,64,.1);color:var(--accent);border-color:rgba(240,192,64,.3)}
+.tag-usdt{background:rgba(46,204,113,.1);color:var(--green);border-color:rgba(46,204,113,.3)}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:28px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;transform:translateY(20px);transition:transform .25s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal.modal-lg{max-width:600px}
+.modal.modal-sm{max-width:340px}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-hdr h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px}
+.modal-close{background:var(--surface);border:1px solid var(--border2);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{color:var(--text);border-color:var(--text)}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#0a0800;padding:12px 22px;border-radius:12px;font-weight:700;font-size:14px;z-index:200;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 8px 24px rgba(240,192,64,.3)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:var(--red);color:#fff;box-shadow:0 8px 24px rgba(231,76,60,.3)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-state .ei{font-size:40px;margin-bottom:12px;opacity:.5}
+.empty-state p{font-size:14px}
+
+/* SPINNER */
+.spinner{width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* TABS */
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.retiro-columns{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .topbar{display:flex}
+  .main-content{margin-left:0;padding:72px 16px 24px}
+  .retiro-columns{grid-template-columns:1fr 1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+  .calc-grid{grid-template-columns:1fr 1fr}
+  .calc-item.span2{grid-column:span 2}
+}
+@media(max-width:480px){
+  .retiro-columns{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr}
+  .client-grid{grid-template-columns:1fr}
+  .modal{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-wrap">
+    <div class="login-deco"></div>
+    <div class="login-box">
+      <div class="brand-logo">
+        <span class="logo-diamond">💎</span>
+        <div><h1 class="brand-name">WAHA</h1><span class="brand-sub">AGENCY MANAGER</span></div>
+      </div>
+      <p class="login-desc">Panel de control privado</p>
+      <div class="form-field"><label>Correo electrónico</label><input type="email" id="loginEmail" placeholder="tu@correo.com" autocomplete="email"/></div>
+      <div class="form-field"><label>Contraseña</label><input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"/></div>
+      <div id="loginError" class="error-msg"></div>
+      <button class="btn-main" id="loginBtn" onclick="handleLogin()">
+        <span>Entrar</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <p class="login-register">¿Primera vez? <a href="#" onclick="showRegister()">Crear cuenta</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REGISTER ═══ -->
+<div id="registerScreen" class="screen">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="brand-logo">
+        <span class="logo-diamond">💎</span>
+        <div><h1 class="brand-name">WAHA</h1><span class="brand-sub">CREAR CUENTA</span></div>
+      </div>
+      <div class="form-field"><label>Correo</label><input type="email" id="regEmail" placeholder="tu@correo.com"/></div>
+      <div class="form-field"><label>Contraseña</label><input type="password" id="regPassword" placeholder="Mínimo 6 caracteres"/></div>
+      <div id="regError" class="error-msg"></div>
+      <button class="btn-main" onclick="handleRegister()"><span>Registrarme</span></button>
+      <p class="login-register"><a href="#" onclick="showLogin()">← Volver</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="appScreen" class="screen">
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <span class="logo-diamond" style="font-size:24px">💎</span>
+      <div><div class="brand-name" style="font-size:20px">WAHA</div><div class="brand-sub">MANAGER</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
+      </a>
+      <a class="nav-item" data-tab="clientes" onclick="switchTab('clientes',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes
+      </a>
+      <a class="nav-item" data-tab="semanas" onclick="switchTab('semanas',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Semanas
+      </a>
+      <a class="nav-item" data-tab="retiros" onclick="switchTab('retiros',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 1 0 0 7h5a3.5 3.5 0 1 1 0 7H6"/></svg>Retiros
+      </a>
+      <a class="nav-item" data-tab="historial" onclick="switchTab('historial',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Historial
+      </a>
+    </nav>
+    <div class="sidebar-footer" style="margin-top:auto">
+      <div class="clock-widget"><div id="clockTime" class="clock-time">00:00:00</div><div id="clockDate" class="clock-date">—</div></div>
+      <button class="btn-logout" onclick="handleLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">💎</span><span style="font-family:'Bebas Neue';font-size:18px;letter-spacing:2px">WAHA MANAGER</span></div>
+    <div id="topClock" style="font-family:'JetBrains Mono';font-size:12px;color:var(--accent)"></div>
+  </div>
+
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="page-header">
+        <div><h2 class="page-title">Dashboard</h2><p class="page-sub" id="dashWelcome">Cargando...</p></div>
+        <div class="week-nav">
+          <button class="btn-week" onclick="changeWeek(-1)">‹</button>
+          <span id="weekDisplay" class="week-display">—</span>
+          <button class="btn-week" onclick="changeWeek(1)">›</button>
+          <button class="btn-week-today" onclick="goToCurrentWeek()">Hoy</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-diamonds"><div class="kpi-icon">💎</div><div class="kpi-data"><div class="kpi-val" id="kpiDia">0</div><div class="kpi-label">Diamantes totales</div></div><div class="kpi-bar"><div class="kpi-fill" id="barDia"></div></div></div>
+        <div class="kpi-card kpi-cup"><div class="kpi-icon">🪙</div><div class="kpi-data"><div class="kpi-val" id="kpiCUP">0</div><div class="kpi-label">CUP generados</div></div><div class="kpi-bar"><div class="kpi-fill" id="barCUP"></div></div></div>
+        <div class="kpi-card kpi-usdt"><div class="kpi-icon">💵</div><div class="kpi-data"><div class="kpi-val" id="kpiUSDT">0.0000</div><div class="kpi-label">USDT totales</div></div><div class="kpi-bar"><div class="kpi-fill" id="barUSDT"></div></div></div>
+        <div class="kpi-card kpi-profit"><div class="kpi-icon">⚡</div><div class="kpi-data"><div class="kpi-val" id="kpiProfit">0</div><div class="kpi-label">Mi ganancia (CUP)</div></div><div class="kpi-bar"><div class="kpi-fill" id="barProfit"></div></div></div>
+      </div>
+      <div class="section-hdr"><span>Clientes esta semana</span><button class="btn-sm" onclick="switchTab('semanas',document.querySelector('[data-tab=semanas]'));setTimeout(openRegSemana,100)">+ Registrar</button></div>
+      <div id="dashClientList" class="dash-client-list"></div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div id="tab-clientes" class="tab-content">
+      <div class="page-header">
+        <div><h2 class="page-title">Clientes</h2><p class="page-sub">Gestiona tu cartera</p></div>
+        <button class="btn-main sm" onclick="openClientModal()">+ Nuevo cliente</button>
+      </div>
+      <div id="clientGrid" class="client-grid"></div>
+    </div>
+
+    <!-- SEMANAS -->
+    <div id="tab-semanas" class="tab-content">
+      <div class="page-header">
+        <div><h2 class="page-title">Registrar Semana</h2><p class="page-sub" id="semWeekLabel">—</p></div>
+        <div class="week-nav">
+          <button class="btn-week" onclick="changeWeek(-1)">‹</button>
+          <span id="semWeekDisplay" class="week-display">—</span>
+          <button class="btn-week" onclick="changeWeek(1)">›</button>
+        </div>
+      </div>
+      <div id="semanaForm"></div>
+    </div>
+
+    <!-- RETIROS -->
+    <div id="tab-retiros" class="tab-content">
+      <div class="page-header">
+        <div><h2 class="page-title">Retiros</h2><p class="page-sub">Estado de pagos</p></div>
+        <button class="btn-main sm" onclick="openRetiroModal()">+ Nuevo retiro</button>
+      </div>
+      <div class="retiro-columns">
+        <div class="retiro-col col-pending"><div class="retiro-col-hdr"><span class="col-dot dot-yellow"></span><span>PENDIENTES</span><span class="col-count" id="cntPending">0</span></div><div id="listPending" class="retiro-list"></div></div>
+        <div class="retiro-col col-processing"><div class="retiro-col-hdr"><span class="col-dot dot-blue"></span><span>EN PROCESO</span><span class="col-count" id="cntProcessing">0</span></div><div id="listProcessing" class="retiro-list"></div></div>
+        <div class="retiro-col col-approved"><div class="retiro-col-hdr"><span class="col-dot dot-green"></span><span>APROBADOS</span><span class="col-count" id="cntApproved">0</span></div><div id="listApproved" class="retiro-list"></div></div>
+        <div class="retiro-col col-cancelled"><div class="retiro-col-hdr"><span class="col-dot dot-red"></span><span>CANCELADOS</span><span class="col-count" id="cntCancelled">0</span></div><div id="listCancelled" class="retiro-list"></div></div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div id="tab-historial" class="tab-content">
+      <div class="page-header"><div><h2 class="page-title">Historial</h2><p class="page-sub">Todos los registros</p></div></div>
+      <div class="hist-filters">
+        <select id="histFilterClient" onchange="renderHistorial()" class="filter-select"><option value="">Todos los clientes</option></select>
+        <select id="histFilterType" onchange="renderHistorial()" class="filter-select"><option value="">Todo tipo</option><option value="CUP">CUP</option><option value="USDT">USDT</option></select>
+      </div>
+      <div class="hist-table-wrap">
+        <table class="hist-table">
+          <thead><tr><th>Fecha/Hora</th><th>Semana</th><th>Cliente</th><th>Diamantes</th><th>CUP</th><th>USDT</th><th>Le toca</th><th>Mi %</th><th>Tipo</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+<!-- CLIENT -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="clientModalTitle">Nuevo Cliente</h3><button class="modal-close" onclick="closeModal('clientModal')">✕</button></div>
+    <div class="form-field"><label>Nombre completo</label><input type="text" id="cName" placeholder="Ej: María González"/></div>
+    <div class="form-row">
+      <div class="form-field"><label>Mi comisión (%)</label><input type="number" id="cPercent" value="20" min="1" max="99"/></div>
+      <div class="form-field"><label>Método de retiro</label><select id="cMethod"><option value="CUP">Tarjeta CUP</option><option value="USDT">Billetera USDT</option></select></div>
+    </div>
+    <div class="form-field"><label>Notas (opcional)</label><input type="text" id="cNotes" placeholder="Ej: tarjeta BPA"/></div>
+    <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('clientModal')">Cancelar</button><button class="btn-main sm" onclick="saveClient()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- SEMANA -->
+<div class="modal-overlay" id="semanaModal">
+  <div class="modal modal-lg">
+    <div class="modal-hdr"><h3>Registrar semana</h3><button class="modal-close" onclick="closeModal('semanaModal')">✕</button></div>
+    <div class="form-row">
+      <div class="form-field"><label>Cliente</label><select id="sClient" onchange="fillClientDefaults()"><option value="">Seleccionar...</option></select></div>
+      <div class="form-field"><label>Semana</label><input type="text" id="sWeek" readonly/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Diamantes generados 💎</label><input type="number" id="sDiamonds" placeholder="Ej: 15000" oninput="calcPreview()"/></div>
+      <div class="form-field"><label>Mi comisión (%)</label><input type="number" id="sPercent" value="20" oninput="calcPreview()"/></div>
+    </div>
+    <div class="form-field"><label>Método de retiro</label><select id="sMethod" onchange="calcPreview()"><option value="CUP">Tarjeta CUP</option><option value="USDT">Billetera USDT</option></select></div>
+    <div class="calc-box">
+      <div class="calc-title">⚡ Cálculo automático</div>
+      <div class="calc-grid">
+        <div class="calc-item"><div class="ci-label">Diamantes</div><div class="ci-val dia" id="pvDia">—</div></div>
+        <div class="calc-item"><div class="ci-label">CUP total</div><div class="ci-val cup" id="pvCUP">—</div></div>
+        <div class="calc-item"><div class="ci-label">USDT total</div><div class="ci-val usdt" id="pvUSDT">—</div></div>
+        <div class="calc-item"><div class="ci-label">Le toca al cliente</div><div class="ci-val green" id="pvClient">—</div></div>
+        <div class="calc-item span2"><div class="ci-label">⚡ Mi ganancia</div><div class="ci-val profit" id="pvMe">—</div></div>
+      </div>
+    </div>
+    <div class="form-field">
+      <label>📱 Mensaje WhatsApp</label>
+      <div class="wapp-box" id="wappBox">Completa los datos para generar el mensaje...</div>
+      <button class="btn-copy" onclick="copyWapp()">📋 Copiar mensaje</button>
+    </div>
+    <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('semanaModal')">Cancelar</button><button class="btn-main sm" onclick="saveSemana()">Guardar registro</button></div>
+  </div>
+</div>
+
+<!-- RETIRO -->
+<div class="modal-overlay" id="retiroModal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Nuevo Retiro</h3><button class="modal-close" onclick="closeModal('retiroModal')">✕</button></div>
+    <div class="form-field"><label>Cliente</label><select id="rClient"><option value="">Seleccionar...</option></select></div>
+    <div class="form-row">
+      <div class="form-field"><label>Monto</label><input type="number" id="rAmount" placeholder="0"/></div>
+      <div class="form-field"><label>Moneda</label><select id="rCurrency"><option value="CUP">CUP</option><option value="USDT">USDT</option></select></div>
+    </div>
+    <div class="form-field"><label>Semana de referencia</label><input type="text" id="rWeek"/></div>
+    <div class="form-field"><label>Notas</label><input type="text" id="rNotes" placeholder="Opcional"/></div>
+    <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('retiroModal')">Cancelar</button><button class="btn-main sm" onclick="saveRetiro()">Crear retiro</button></div>
+  </div>
+</div>
+
+<!-- DELETE -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal modal-sm">
+    <div class="modal-hdr"><h3>¿Eliminar?</h3><button class="modal-close" onclick="closeModal('deleteModal')">✕</button></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:24px">Esta acción no se puede deshacer.</p>
+    <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('deleteModal')">Cancelar</button><button class="btn-danger" onclick="confirmDelete()">Eliminar</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- ═══ FIREBASE + APP JS ═══ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ── CONFIG ──────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey:"AIzaSyClg3dOIjcR88xsdZf7NIFVg8yVYV8QYzc",
+  authDomain:"waha-agency.firebaseapp.com",
+  projectId:"waha-agency",
+  storageBucket:"waha-agency.firebasestorage.app",
+  messagingSenderId:"180302939544",
+  appId:"1:180302939544:web:c80d734ad5f477110397ed"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth  = getAuth(fbApp);
+const db    = getFirestore(fbApp);
+
+// ── CONSTANTES ──────────────────────────────────────────
+const DIA_PER_CUP   = 10000;
+const CUP_PER_BLOCK = 1000;
+const DIA_PER_USDT  = 4000;
+const MIN_CUP_RETIRO  = 10000;
+const MIN_USDT_RETIRO = 40000;
+
+// ── STATE ───────────────────────────────────────────────
+let uid = null;
+let weekOffset = 0;
+let clients = [], semanas = [], retiros = [];
+let pendingDelete = null, pendingDeleteCol = null;
+let editingClientId = null;
+let unsub = {};
+
+const col   = n  => collection(db,"users",uid,n);
+const dref  = (n,id) => doc(db,"users",uid,n,id);
+
+// ── AUTH ────────────────────────────────────────────────
+window.handleLogin = async () => {
+  const email = v('loginEmail'), pass = v('loginPassword');
+  clearErr('loginError');
+  const btn = ge('loginBtn');
+  btn.innerHTML = '<div class="spinner"></div>';
+  try { await signInWithEmailAndPassword(auth, email, pass); }
+  catch(e) { setErr('loginError', mapErr(e.code)); btn.innerHTML = '<span>Entrar</span>'; }
+};
+
+window.handleRegister = async () => {
+  const email = v('regEmail'), pass = v('regPassword');
+  clearErr('regError');
+  try { await createUserWithEmailAndPassword(auth, email, pass); }
+  catch(e) { setErr('regError', mapErr(e.code)); }
+};
+
+window.handleLogout = async () => {
+  Object.values(unsub).forEach(fn => fn && fn());
+  await signOut(auth);
+};
+
+window.showRegister = () => { ge('loginScreen').classList.remove('active'); ge('registerScreen').classList.add('active'); };
+window.showLogin    = () => { ge('registerScreen').classList.remove('active'); ge('loginScreen').classList.add('active'); };
+
+function mapErr(code) {
+  const m = {'auth/invalid-email':'Correo inválido','auth/user-not-found':'Usuario no encontrado','auth/wrong-password':'Contraseña incorrecta','auth/email-already-in-use':'Correo ya registrado','auth/weak-password':'Mínimo 6 caracteres','auth/invalid-credential':'Credenciales incorrectas','auth/too-many-requests':'Demasiados intentos'};
+  return m[code] || 'Error: '+code;
+}
+
+onAuthStateChanged(auth, user => {
+  if (user) { uid = user.uid; showApp(user.email); initListeners(); }
+  else       { uid = null; ge('appScreen').classList.remove('active'); ge('loginScreen').classList.add('active'); }
+});
+
+function showApp(email) {
+  ge('loginScreen').classList.remove('active');
+  ge('registerScreen').classList.remove('active');
+  ge('appScreen').classList.add('active');
+  setEl('dashWelcome','Bienvenido, '+email);
+  startClock(); updateWeekDisplays();
+}
+
+// ── LISTENERS ───────────────────────────────────────────
+function initListeners() {
+  unsub.clients = onSnapshot(query(col('clients'), orderBy('createdAt','asc')), snap => {
+    clients = snap.docs.map(d => ({id:d.id,...d.data()}));
+    renderClients(); populateSelects();
+  });
+  unsub.semanas = onSnapshot(query(col('semanas'), orderBy('createdAt','desc')), snap => {
+    semanas = snap.docs.map(d => ({id:d.id,...d.data()}));
+    renderDashboard(); renderHistorial(); renderSemanaForm();
+  });
+  unsub.retiros = onSnapshot(query(col('retiros'), orderBy('createdAt','desc')), snap => {
+    retiros = snap.docs.map(d => ({id:d.id,...d.data()}));
+    renderRetiros();
+  });
+}
+
+// ── WEEK HELPERS ────────────────────────────────────────
+function getWeekDates(off=0) {
+  const now = new Date(), day = now.getDay();
+  const mon = new Date(now);
+  mon.setDate(now.getDate()-(day===0?6:day-1)+off*7); mon.setHours(0,0,0,0);
+  const sun = new Date(mon); sun.setDate(mon.getDate()+6); sun.setHours(23,59,59,999);
+  return {mon,sun};
+}
+function getWeekKey(off=0) { return getWeekDates(off).mon.toISOString().slice(0,10); }
+function fmtDate(d) { return d.toLocaleDateString('es-ES',{day:'2-digit',month:'short'}); }
+function updateWeekDisplays() {
+  const {mon,sun} = getWeekDates(weekOffset);
+  const lbl = `${fmtDate(mon)} — ${fmtDate(sun)}`;
+  setEl('weekDisplay',lbl); setEl('semWeekDisplay',lbl);
+  setEl('semWeekLabel','Semana: '+lbl);
+  const sw = ge('sWeek'); if(sw) sw.value = getWeekKey(weekOffset);
+}
+window.changeWeek = dir => { weekOffset+=dir; updateWeekDisplays(); renderDashboard(); renderSemanaForm(); };
+window.goToCurrentWeek = () => { weekOffset=0; updateWeekDisplays(); renderDashboard(); renderSemanaForm(); };
+
+// ── CALC ────────────────────────────────────────────────
+function calcWeek(dia, pct) {
+  const cup  = Math.floor((dia/DIA_PER_CUP)*CUP_PER_BLOCK);
+  const usdt = dia/DIA_PER_USDT;
+  const mp   = pct/100;
+  return { cup, usdt, myCUP:Math.floor(cup*mp), myUSDT:usdt*mp, clientCUP:cup-Math.floor(cup*mp), clientUSDT:usdt-(usdt*mp) };
+}
+
+window.calcPreview = () => {
+  const dia  = parseInt(v('sDiamonds'))||0;
+  const pct  = parseInt(v('sPercent')) ||20;
+  const meth = ge('sMethod').value;
+  const name = ge('sClient').options[ge('sClient').selectedIndex]?.text||'Cliente';
+  if(!dia){ ['pvDia','pvCUP','pvUSDT','pvClient','pvMe'].forEach(id=>setEl(id,'—')); setEl('wappBox','Completa los datos para generar el mensaje...'); return; }
+  const r = calcWeek(dia,pct);
+  setEl('pvDia',  dia.toLocaleString()+' 💎');
+  setEl('pvCUP',  r.cup.toLocaleString()+' CUP');
+  setEl('pvUSDT', r.usdt.toFixed(4)+' USDT');
+  if(meth==='CUP'){ setEl('pvClient',r.clientCUP.toLocaleString()+' CUP'); setEl('pvMe',r.myCUP.toLocaleString()+' CUP ('+pct+'%)'); }
+  else            { setEl('pvClient',r.clientUSDT.toFixed(4)+' USDT'); setEl('pvMe',r.myUSDT.toFixed(4)+' USDT ('+pct+'%)'); }
+  const {mon,sun} = getWeekDates(weekOffset);
+  const pay = meth==='CUP'?`💵 Tu pago: ${r.clientCUP.toLocaleString()} CUP`:`💵 Tu pago: ${r.clientUSDT.toFixed(4)} USDT`;
+  setEl('wappBox',`Hola ${name}! 👋\n\nAquí tu reporte semanal 📊\n📅 ${fmtDate(mon)} – ${fmtDate(sun)}\n\n💎 Diamantes: ${dia.toLocaleString()}\n🪙 CUP generados: ${r.cup.toLocaleString()}\n\n${pay}\n\nEn breve te transfiero! 🚀\n— Waha Agency`);
+};
+
+window.copyWapp = () => { navigator.clipboard.writeText(ge('wappBox').innerText).then(()=>toast('✓ Mensaje copiado')); };
+window.fillClientDefaults = () => {
+  const c = clients.find(x=>x.id===v('sClient'));
+  if(!c) return;
+  ge('sPercent').value = c.percent||20;
+  ge('sMethod').value  = c.method ||'CUP';
+  calcPreview();
+};
+
+// ── CLIENTS ─────────────────────────────────────────────
+window.openClientModal = (id=null) => {
+  editingClientId = id;
+  setEl('clientModalTitle', id?'Editar Cliente':'Nuevo Cliente');
+  if(id){ const c=clients.find(x=>x.id===id); if(c){ ge('cName').value=c.name; ge('cPercent').value=c.percent; ge('cMethod').value=c.method; ge('cNotes').value=c.notes||''; } }
+  else  { ge('cName').value=''; ge('cPercent').value=20; ge('cMethod').value='CUP'; ge('cNotes').value=''; }
+  openModal('clientModal');
+};
+
+window.saveClient = async () => {
+  const name=ge('cName').value.trim(), pct=parseInt(v('cPercent')), method=v('cMethod'), notes=ge('cNotes').value.trim();
+  if(!name){ toast('⚠ Escribe un nombre',true); return; }
+  if(!pct||pct<1||pct>99){ toast('⚠ Porcentaje inválido',true); return; }
+  const data = {name,percent:pct,method,notes,updatedAt:serverTimestamp()};
+  try {
+    if(editingClientId) { await updateDoc(dref('clients',editingClientId),data); toast('✓ Cliente actualizado'); }
+    else                { await addDoc(col('clients'),{...data,createdAt:serverTimestamp()}); toast('✓ Cliente agregado'); }
+    closeModal('clientModal');
+  } catch(e){ toast('Error: '+e.message,true); }
+};
+
+window.editClient     = id => openClientModal(id);
+window.askDeleteClient= id => { pendingDelete=id; pendingDeleteCol='clients'; openModal('deleteModal'); };
+window.confirmDelete  = async () => {
+  if(!pendingDelete) return;
+  try{ await deleteDoc(dref(pendingDeleteCol,pendingDelete)); toast('✓ Eliminado'); }
+  catch(e){ toast('Error: '+e.message,true); }
+  pendingDelete=null; closeModal('deleteModal');
+};
+
+function renderClients() {
+  const grid = ge('clientGrid'); if(!grid) return;
+  if(!clients.length){ grid.innerHTML=`<div class="empty-state"><div class="ei">👤</div><p>Sin clientes aún.</p></div>`; return; }
+  const cols=[{bg:'#1a2035',fg:'#3a9eff'},{bg:'#201a10',fg:'#f0c040'},{bg:'#10201a',fg:'#2ecc71'},{bg:'#201018',fg:'#e74c3c'},{bg:'#1a1035',fg:'#a78bfa'},{bg:'#201a10',fg:'#e8853a'}];
+  grid.innerHTML = clients.map((c,i)=>{
+    const cl=cols[i%cols.length], ini=c.name.charAt(0).toUpperCase();
+    const wkEntries=semanas.filter(s=>s.clientId===c.id&&s.week===getWeekKey(weekOffset));
+    const totalDia=wkEntries.reduce((a,b)=>a+(b.diamonds||0),0);
+    return `<div class="client-card" style="animation-delay:${i*.05}s">
+      <div class="cc-top">
+        <div class="cc-info">
+          <div class="cc-avatar" style="background:${cl.bg};color:${cl.fg}">${ini}</div>
+          <div><div class="cc-name">${c.name}</div><div class="cc-meta">${c.percent}% · ${c.method} · 💎${totalDia.toLocaleString()}</div></div>
+        </div>
+        <span class="cc-badge badge-${c.method.toLowerCase()}">${c.method}</span>
+      </div>
+      ${c.notes?`<div class="cc-notes">📝 ${c.notes}</div>`:''}
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-family:'JetBrains Mono',monospace">
+        CUP: ${totalDia>=MIN_CUP_RETIRO?'✅ Puede retirar':'⏳ Faltan '+(MIN_CUP_RETIRO-totalDia).toLocaleString()+' 💎'}<br>
+        USDT: ${totalDia>=MIN_USDT_RETIRO?'✅ Puede retirar':'⏳ Faltan '+(MIN_USDT_RETIRO-totalDia).toLocaleString()+' 💎'}
+      </div>
+      <div class="cc-actions">
+        <button class="btn-sm" onclick="editClient('${c.id}')">✏️ Editar</button>
+        <button class="btn-sm" onclick="openRetiroModal('${c.id}')">💸 Retiro</button>
+        <button class="btn-sm" style="color:var(--red)" onclick="askDeleteClient('${c.id}')">🗑 Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function populateSelects() {
+  ['sClient','rClient'].forEach(id=>{
+    const el=ge(id); if(!el) return;
+    const cur=el.value;
+    el.innerHTML='<option value="">Seleccionar...</option>';
+    clients.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; el.appendChild(o); });
+    el.value=cur;
+  });
+  const hf=ge('histFilterClient'); if(!hf) return;
+  const cur=hf.value;
+  hf.innerHTML='<option value="">Todos los clientes</option>';
+  clients.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; hf.appendChild(o); });
+  hf.value=cur;
+}
+
+// ── SEMANAS ─────────────────────────────────────────────
+window.openRegSemana = (clientId='') => {
+  ge('sClient').value=clientId;
+  if(clientId) fillClientDefaults();
+  ge('sWeek').value=getWeekKey(weekOffset);
+  ge('sDiamonds').value='';
+  calcPreview();
+  openModal('semanaModal');
+};
+
+window.saveSemana = async () => {
+  const clientId=v('sClient'), week=v('sWeek'), diamonds=parseInt(v('sDiamonds')), percent=parseInt(v('sPercent')), method=v('sMethod');
+  if(!clientId){ toast('⚠ Selecciona un cliente',true); return; }
+  if(!diamonds||diamonds<1){ toast('⚠ Ingresa los diamantes',true); return; }
+  const client=clients.find(c=>c.id===clientId);
+  const r=calcWeek(diamonds,percent);
+  const clientAmount=method==='CUP'?r.clientCUP.toLocaleString()+' CUP':r.clientUSDT.toFixed(4)+' USDT';
+  const myAmount=method==='CUP'?r.myCUP.toLocaleString()+' CUP':r.myUSDT.toFixed(4)+' USDT';
+  const data={clientId,week,diamonds,percent,method,cup:r.cup,usdt:r.usdt,clientAmount,myAmount,clientName:client?.name||'',myCUP:r.myCUP,myUSDT:r.myUSDT,registeredAt:new Date().toISOString(),createdAt:serverTimestamp()};
+  try {
+    const q=query(col('semanas'),where('clientId','==',clientId),where('week','==',week));
+    const snap=await getDocs(q);
+    if(!snap.empty){ await updateDoc(snap.docs[0].ref,data); toast('✓ Semana actualizada'); }
+    else           { await addDoc(col('semanas'),data); toast('✓ Semana registrada'); }
+    closeModal('semanaModal');
+  } catch(e){ toast('Error: '+e.message,true); }
+};
+
+window.askDeleteSemana = id => { pendingDelete=id; pendingDeleteCol='semanas'; openModal('deleteModal'); };
+
+function renderSemanaForm() {
+  const el=ge('semanaForm'); if(!el) return;
+  if(!clients.length){ el.innerHTML=`<div class="empty-state"><div class="ei">📅</div><p>Primero agrega clientes.</p></div>`; return; }
+  el.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px">${clients.map(c=>`<button class="btn-sm" onclick="openRegSemana('${c.id}')" style="padding:10px 18px;font-size:13px">💎 ${c.name}</button>`).join('')}</div><div class="section-hdr" style="margin-bottom:14px">Registros esta semana</div><div id="semWeekList"></div>`;
+  const wk=getWeekKey(weekOffset), entries=semanas.filter(s=>s.week===wk);
+  const lw=ge('semWeekList'); if(!lw) return;
+  if(!entries.length){ lw.innerHTML=`<div class="empty-state"><div class="ei">📊</div><p>Sin registros esta semana.</p></div>`; return; }
+  lw.innerHTML=`<div class="dash-client-list">${entries.map(s=>`<div class="dash-client-row"><div style="font-size:20px">💎</div><div class="dcr-name">${s.clientName}</div><div class="dcr-stats"><div class="dcr-stat"><div class="ds-val td-dia">${s.diamonds.toLocaleString()}</div><div class="ds-lbl">Diamantes</div></div><div class="dcr-stat"><div class="ds-val td-cup">${s.cup.toLocaleString()}</div><div class="ds-lbl">CUP</div></div><div class="dcr-stat"><div class="ds-val td-usdt">${parseFloat(s.usdt).toFixed(4)}</div><div class="ds-lbl">USDT</div></div><div class="dcr-stat"><div class="ds-val" style="color:var(--green)">${s.clientAmount}</div><div class="ds-lbl">Cliente</div></div><div class="dcr-stat"><div class="ds-val td-profit">${s.myAmount}</div><div class="ds-lbl">Mi %</div></div></div><button class="btn-sm" style="color:var(--red)" onclick="askDeleteSemana('${s.id}')">🗑</button></div>`).join('')}</div>`;
+}
+
+// ── DASHBOARD ────────────────────────────────────────────
+function renderDashboard() {
+  const wk=getWeekKey(weekOffset), entries=semanas.filter(s=>s.week===wk);
+  let dia=0,cup=0,usdt=0,profit=0;
+  entries.forEach(s=>{ dia+=s.diamonds||0; cup+=s.cup||0; usdt+=parseFloat(s.usdt)||0; profit+=s.myCUP||0; });
+  setEl('kpiDia',dia.toLocaleString()); setEl('kpiCUP',cup.toLocaleString());
+  setEl('kpiUSDT',usdt.toFixed(4));    setEl('kpiProfit',profit.toLocaleString());
+  const mx=Math.max(...semanas.map(s=>s.diamonds||0),1);
+  setPct('barDia',Math.min(100,dia/mx*100)); setPct('barCUP',cup>0?70:0);
+  setPct('barUSDT',usdt>0?65:0);            setPct('barProfit',profit>0?55:0);
+  const lel=ge('dashClientList'); if(!lel) return;
+  const ac=['#3a9eff','#f0c040','#2ecc71','#e74c3c','#a78bfa','#e8853a'];
+  if(!entries.length){ lel.innerHTML=`<div class="empty-state"><div class="ei">📊</div><p>Sin registros esta semana.</p></div>`; return; }
+  lel.innerHTML=entries.map((s,i)=>`<div class="dash-client-row" style="animation-delay:${i*.05}s"><div class="dcr-avatar" style="background:rgba(0,0,0,.3);color:${ac[i%ac.length]}">${(s.clientName||'?').charAt(0).toUpperCase()}</div><div class="dcr-name">${s.clientName}</div><div class="dcr-stats"><div class="dcr-stat"><div class="ds-val td-dia">${s.diamonds.toLocaleString()}</div><div class="ds-lbl">💎</div></div><div class="dcr-stat"><div class="ds-val td-cup">${s.cup.toLocaleString()}</div><div class="ds-lbl">CUP</div></div><div class="dcr-stat"><div class="ds-val td-usdt">${parseFloat(s.usdt).toFixed(4)}</div><div class="ds-lbl">USDT</div></div><div class="dcr-stat"><div class="ds-val" style="color:var(--green)">${s.clientAmount}</div><div class="ds-lbl">Cliente</div></div><div class="dcr-stat"><div class="ds-val td-profit">${s.myAmount}</div><div class="ds-lbl">⚡Mi%</div></div></div></div>`).join('');
+}
+
+// ── RETIROS ──────────────────────────────────────────────
+window.openRetiroModal = (clientId='') => {
+  ge('rClient').value=clientId; ge('rAmount').value=''; ge('rNotes').value='';
+  ge('rWeek').value=getWeekKey(weekOffset); ge('rCurrency').value='CUP';
+  openModal('retiroModal');
+};
+
+window.saveRetiro = async () => {
+  const clientId=v('rClient'), amount=parseFloat(v('rAmount')), currency=v('rCurrency'), week=v('rWeek'), notes=ge('rNotes').value.trim();
+  if(!clientId){ toast('⚠ Selecciona un cliente',true); return; }
+  if(!amount||amount<=0){ toast('⚠ Ingresa un monto',true); return; }
+  const client=clients.find(c=>c.id===clientId);
+  try {
+    await addDoc(col('retiros'),{clientId,clientName:client?.name||'',amount,currency,week,notes,status:'pending',registeredAt:new Date().toISOString(),createdAt:serverTimestamp()});
+    toast('✓ Retiro creado'); closeModal('retiroModal');
+  } catch(e){ toast('Error: '+e.message,true); }
+};
+
+window.updateRetiroStatus = async (id,status) => {
+  try{ await updateDoc(dref('retiros',id),{status,updatedAt:serverTimestamp()}); toast('✓ Estado actualizado'); }
+  catch(e){ toast('Error: '+e.message,true); }
+};
+window.askDeleteRetiro = id => { pendingDelete=id; pendingDeleteCol='retiros'; openModal('deleteModal'); };
+
+function renderRetiros() {
+  const groups={pending:[],processing:[],approved:[],cancelled:[]};
+  retiros.forEach(r=>groups[r.status]?.push(r));
+  const cfg={pending:{id:'listPending',cnt:'cntPending'},processing:{id:'listProcessing',cnt:'cntProcessing'},approved:{id:'listApproved',cnt:'cntApproved'},cancelled:{id:'listCancelled',cnt:'cntCancelled'}};
+  const cc={CUP:'var(--accent)',USDT:'var(--green)'};
+  Object.entries(groups).forEach(([status,items])=>{
+    const c=cfg[status], el=ge(c.id), cnt=ge(c.cnt);
+    if(cnt) cnt.textContent=items.length;
+    if(!el) return;
+    if(!items.length){ el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">Sin registros</div>`; return; }
+    el.innerHTML=items.map(r=>{
+      let acts='';
+      if(status==='pending')    acts=`<button class="btn-status process" onclick="updateRetiroStatus('${r.id}','processing')">En proceso</button><button class="btn-status approve" onclick="updateRetiroStatus('${r.id}','approved')">Aprobar</button><button class="btn-status cancel" onclick="updateRetiroStatus('${r.id}','cancelled')">Cancelar</button>`;
+      if(status==='processing') acts=`<button class="btn-status approve" onclick="updateRetiroStatus('${r.id}','approved')">Aprobar</button><button class="btn-status cancel" onclick="updateRetiroStatus('${r.id}','cancelled')">Cancelar</button>`;
+      if(status==='approved'||status==='cancelled') acts=`<button class="btn-status" onclick="askDeleteRetiro('${r.id}')">🗑 Eliminar</button>`;
+      return `<div class="retiro-card"><div class="rc-name">${r.clientName}</div><div class="rc-amount" style="color:${cc[r.currency]||'var(--text)'}">${r.amount.toLocaleString()} ${r.currency}</div><div class="rc-meta">📅 ${r.week}</div><div class="rc-meta">${r.registeredAt?.slice(0,16).replace('T',' ')||''}</div>${r.notes?`<div class="rc-meta">📝 ${r.notes}</div>`:''}<div class="rc-actions">${acts}</div></div>`;
+    }).join('');
+  });
+}
+
+// ── HISTORIAL ────────────────────────────────────────────
+window.renderHistorial = function() {
+  const tbody=ge('histBody'), fc=ge('histFilterClient')?.value||'', ft=ge('histFilterType')?.value||'';
+  if(!tbody) return;
+  let data=[...semanas];
+  if(fc) data=data.filter(s=>s.clientId===fc);
+  if(ft) data=data.filter(s=>s.method===ft);
+  if(!data.length){ tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">Sin registros</td></tr>`; return; }
+  tbody.innerHTML=data.map(s=>`<tr><td style="color:var(--muted)">${s.registeredAt?.slice(0,16).replace('T',' ')||'—'}</td><td class="td-cup">${s.week}</td><td class="td-name">${s.clientName}</td><td class="td-dia">${s.diamonds.toLocaleString()}</td><td class="td-cup">${s.cup.toLocaleString()}</td><td class="td-usdt">${parseFloat(s.usdt).toFixed(4)}</td><td style="color:var(--green)">${s.clientAmount}</td><td class="td-profit">${s.myAmount}</td><td><span class="tag tag-${s.method.toLowerCase()}">${s.method}</span></td></tr>`).join('');
+};
+
+// ── CLOCK ────────────────────────────────────────────────
+function startClock() {
+  const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],mes=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  function tick() {
+    const n=new Date(),hh=String(n.getHours()).padStart(2,'0'),mm=String(n.getMinutes()).padStart(2,'0'),ss=String(n.getSeconds()).padStart(2,'0');
+    const ts=`${hh}:${mm}:${ss}`, ds=`${dias[n.getDay()]} ${n.getDate()} ${mes[n.getMonth()]} ${n.getFullYear()}`;
+    setEl('clockTime',ts); setEl('clockDate',ds); setEl('topClock',ts);
+  }
+  tick(); setInterval(tick,1000);
+}
+
+// ── NAV ──────────────────────────────────────────────────
+window.switchTab = (name,el) => {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  ge('tab-'+name)?.classList.add('active');
+  (el||document.querySelector(`[data-tab="${name}"]`))?.classList.add('active');
+  if(window.innerWidth<=768) closeSidebar();
+  if(name==='semanas') renderSemanaForm();
+  if(name==='retiros') renderRetiros();
+  if(name==='historial') window.renderHistorial();
+};
+window.toggleSidebar = () => { ge('sidebar').classList.toggle('open'); ge('sidebarOverlay').classList.toggle('open'); };
+function closeSidebar(){ ge('sidebar').classList.remove('open'); ge('sidebarOverlay').classList.remove('open'); }
+
+// ── MODALS ───────────────────────────────────────────────
+window.openModal  = id => ge(id).classList.add('open');
+window.closeModal = id => ge(id).classList.remove('open');
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+// ── TOAST ────────────────────────────────────────────────
+function toast(msg,isErr=false){
+  const el=ge('toast'); el.textContent=msg; el.className='toast'+(isErr?' error':''); el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── PARTICLES ────────────────────────────────────────────
+(function(){
+  const cv=ge('particles'),ctx=cv.getContext('2d');
+  let W,H,dots=[];
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+  function init(){ dots=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.5,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,a:Math.random()*.5+.1})); }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    dots.forEach(d=>{ d.x+=d.vx; d.y+=d.vy; if(d.x<0)d.x=W; if(d.x>W)d.x=0; if(d.y<0)d.y=H; if(d.y>H)d.y=0; ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2); ctx.fillStyle=`rgba(240,192,64,${d.a})`; ctx.fill(); });
+    for(let i=0;i<dots.length;i++) for(let j=i+1;j<dots.length;j++){ const dx=dots[i].x-dots[j].x,dy=dots[i].y-dots[j].y,dist=Math.sqrt(dx*dx+dy*dy); if(dist<100){ ctx.beginPath(); ctx.moveTo(dots[i].x,dots[i].y); ctx.lineTo(dots[j].x,dots[j].y); ctx.strokeStyle=`rgba(240,192,64,${.06*(1-dist/100)})`; ctx.lineWidth=.5; ctx.stroke(); } }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{ resize(); init(); });
+  resize(); init(); draw();
+})();
+
+// ── UTILS ────────────────────────────────────────────────
+function ge(id){ return document.getElementById(id); }
+function v(id) { return ge(id)?.value||''; }
+function setEl(id,val){ const e=ge(id); if(e) e.textContent=val; }
+function setPct(id,pct){ const e=ge(id); if(e) e.style.width=pct+'%'; }
+function setErr(id,msg){ const e=ge(id); if(e) e.textContent=msg; }
+function clearErr(id)  { const e=ge(id); if(e) e.textContent=''; }
+
+</script>
+</body>
+</html>
